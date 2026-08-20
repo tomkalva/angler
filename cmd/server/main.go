@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/tomkalva/angler/internal/database"
+	fishingspots "github.com/tomkalva/angler/internal/fishing_spots"
 )
 
 func main() {
@@ -24,11 +25,17 @@ func main() {
 
 	fmt.Println("connected to database")
 
+	fishingSpotRepository := fishingspots.NewRepository(db)
+	fishingSpotHandler := fishingspots.NewHandler(fishingSpotRepository)
+
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "OK")
 	})
+
+	mux.HandleFunc("POST /fishing-spots", fishingSpotHandler.Create)
+	mux.HandleFunc("GET /fishing-spots", fishingSpotHandler.GetAll)
 
 	log.Println("server listening on :8080")
 
